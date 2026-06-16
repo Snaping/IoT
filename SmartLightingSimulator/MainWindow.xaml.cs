@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -42,7 +42,10 @@ public partial class MainWindow : Window
         _scheduleManager = new ScheduleManager(_ruleEngine, _environment, AddLog);
         _energyManager = new EnergyManager(_bulbs);
 
-        LogsListBox.ItemsSource = _logs;
+        if (LogsListBox != null)
+        {
+            LogsListBox.ItemsSource = _logs;
+        }
 
         Loaded += MainWindow_Loaded;
         Closing += MainWindow_Closing;
@@ -140,22 +143,32 @@ public partial class MainWindow : Window
 
     private void UpdateUI()
     {
-        CurrentTimeText.Text = _environment.SimulationTime.ToString("yyyy-MM-dd HH:mm:ss");
-        LightIntensityText.Text = $"{_environment.LightIntensity:0} lux";
-        PersonStatusText.Text = _environment.IsPersonPresent ? "有人" : "无人";
+        if (CurrentTimeText != null)
+            CurrentTimeText.Text = _environment.SimulationTime.ToString("yyyy-MM-dd HH:mm:ss");
+        if (LightIntensityText != null)
+            LightIntensityText.Text = $"{_environment.LightIntensity:0} lux";
+        if (PersonStatusText != null)
+            PersonStatusText.Text = _environment.IsPersonPresent ? "有人" : "无人";
 
         foreach (var sensor in _sensors)
         {
             sensor.UpdateFromEnvironment(_environment);
         }
 
-        _ruleEngine.EvaluateRules();
+        _ruleEngine?.EvaluateRules();
 
-        var stats = _energyManager.CalculateStats();
-        TotalPowerText.Text = $"{stats.TotalPowerW:0.##} W";
-        TotalEnergyText.Text = $"{stats.TotalEnergyKWh:0.####} kWh";
-        EstimatedCostText.Text = $"¥{stats.EstimatedCost:0.00}";
-        RuntimeText.Text = $"{stats.TotalRuntime.Hours:D2}:{stats.TotalRuntime.Minutes:D2}:{stats.TotalRuntime.Seconds:D2}";
+        var stats = _energyManager?.CalculateStats();
+        if (stats != null)
+        {
+            if (TotalPowerText != null)
+                TotalPowerText.Text = $"{stats.TotalPowerW:0.##} W";
+            if (TotalEnergyText != null)
+                TotalEnergyText.Text = $"{stats.TotalEnergyKWh:0.####} kWh";
+            if (EstimatedCostText != null)
+                EstimatedCostText.Text = $"¥{stats.EstimatedCost:0.00}";
+            if (RuntimeText != null)
+                RuntimeText.Text = $"{stats.TotalRuntime.Hours:D2}:{stats.TotalRuntime.Minutes:D2}:{stats.TotalRuntime.Seconds:D2}";
+        }
     }
 
     private void Environment_EnvironmentChanged(object? sender, EventArgs e)
@@ -174,6 +187,7 @@ public partial class MainWindow : Window
 
     private void AddDeviceToCanvas(DeviceBase device)
     {
+        if (RoomCanvas == null) return;
         var container = new Border
         {
             Width = 60,
@@ -340,7 +354,7 @@ public partial class MainWindow : Window
 
     private void RoomCanvas_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
-        if (e.Source == RoomCanvas)
+        if (RoomCanvas != null && e.Source == RoomCanvas)
         {
             SelectDevice(null);
         }
@@ -348,7 +362,7 @@ public partial class MainWindow : Window
 
     private void RoomCanvas_MouseMove(object sender, MouseEventArgs e)
     {
-        if (_isDragging && _draggingDevice != null)
+        if (_isDragging && _draggingDevice != null && RoomCanvas != null)
         {
             var pos = e.GetPosition(RoomCanvas);
             var newX = Math.Clamp(pos.X - _dragOffset.X, 0, RoomCanvas.ActualWidth - 60);
@@ -371,7 +385,7 @@ public partial class MainWindow : Window
 
     private void RoomCanvas_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
     {
-        if (_isDragging)
+        if (_isDragging && RoomCanvas != null)
         {
             _isDragging = false;
             _draggingDevice = null;
@@ -403,6 +417,7 @@ public partial class MainWindow : Window
 
     private void HighlightSelectedDevice()
     {
+        if (RoomCanvas == null) return;
         foreach (var child in RoomCanvas.Children)
         {
             if (child is Border border && border.Child is StackPanel panel && panel.Children[0] is Grid grid)
@@ -418,6 +433,7 @@ public partial class MainWindow : Window
 
     private void UpdatePropertyPanel()
     {
+        if (PropertyPanel == null) return;
         PropertyPanel.Content = null;
 
         if (_selectedDevice is Bulb bulb)
@@ -431,11 +447,14 @@ public partial class MainWindow : Window
             {
                 bulb.Name = nameBox.Text;
                 RefreshDeviceLists();
-                foreach (var child in RoomCanvas.Children)
+                if (RoomCanvas != null)
                 {
-                    if (child is Border border && border.Tag == bulb && border.Child is StackPanel sp && sp.Children.Count > 1)
+                    foreach (var child in RoomCanvas.Children)
                     {
-                        ((TextBlock)sp.Children[1]).Text = bulb.Name;
+                        if (child is Border border && border.Tag == bulb && border.Child is StackPanel sp && sp.Children.Count > 1)
+                        {
+                            ((TextBlock)sp.Children[1]).Text = bulb.Name;
+                        }
                     }
                 }
             };
@@ -567,14 +586,21 @@ public partial class MainWindow : Window
 
     private void RefreshDeviceLists()
     {
-        BulbsListBox.ItemsSource = null;
-        BulbsListBox.ItemsSource = _bulbs;
-        SensorsListBox.ItemsSource = null;
-        SensorsListBox.ItemsSource = _sensors;
+        if (BulbsListBox != null)
+        {
+            BulbsListBox.ItemsSource = null;
+            BulbsListBox.ItemsSource = _bulbs;
+        }
+        if (SensorsListBox != null)
+        {
+            SensorsListBox.ItemsSource = null;
+            SensorsListBox.ItemsSource = _sensors;
+        }
     }
 
     private void RefreshScenesPanel()
     {
+        if (ScenesPanel == null) return;
         ScenesPanel.Children.Clear();
         foreach (var scene in _sceneManager.Scenes)
         {
@@ -593,14 +619,20 @@ public partial class MainWindow : Window
 
     private void RefreshRulesList()
     {
-        RulesListBox.ItemsSource = null;
-        RulesListBox.ItemsSource = _ruleEngine.Rules;
+        if (RulesListBox != null)
+        {
+            RulesListBox.ItemsSource = null;
+            RulesListBox.ItemsSource = _ruleEngine.Rules;
+        }
     }
 
     private void RefreshSchedulesList()
     {
-        SchedulesListBox.ItemsSource = null;
-        SchedulesListBox.ItemsSource = _scheduleManager.Tasks;
+        if (SchedulesListBox != null)
+        {
+            SchedulesListBox.ItemsSource = null;
+            SchedulesListBox.ItemsSource = _scheduleManager.Tasks;
+        }
     }
 
     private void AddBulb_Click(object sender, RoutedEventArgs e)
@@ -683,12 +715,15 @@ public partial class MainWindow : Window
 
     private void RemoveDevice(DeviceBase device)
     {
-        for (int i = RoomCanvas.Children.Count - 1; i >= 0; i--)
+        if (RoomCanvas != null)
         {
-            if (RoomCanvas.Children[i] is Border border && border.Tag == device)
+            for (int i = RoomCanvas.Children.Count - 1; i >= 0; i--)
             {
-                RoomCanvas.Children.RemoveAt(i);
-                break;
+                if (RoomCanvas.Children[i] is Border border && border.Tag == device)
+                {
+                    RoomCanvas.Children.RemoveAt(i);
+                    break;
+                }
             }
         }
 
@@ -715,13 +750,22 @@ public partial class MainWindow : Window
 
     private void LightIntensitySlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        _environment.LightIntensity = e.NewValue;
+        if (_environment != null)
+        {
+            _environment.LightIntensity = e.NewValue;
+        }
     }
 
     private void TimeSpeedSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        _environment.TimeSpeedMultiplier = e.NewValue;
-        TimeSpeedText.Text = $"{e.NewValue:0}x";
+        if (_environment != null)
+        {
+            _environment.TimeSpeedMultiplier = e.NewValue;
+        }
+        if (TimeSpeedText != null)
+        {
+            TimeSpeedText.Text = $"{e.NewValue:0}x";
+        }
     }
 
     private void SetTime_Click(object sender, RoutedEventArgs e)
@@ -782,19 +826,22 @@ public partial class MainWindow : Window
     private void TriggerMovement_Click(object sender, RoutedEventArgs e)
     {
         _environment.TriggerPersonMovement();
-        var storyboard = new Storyboard();
-        var colorAnim = new ColorAnimation
+        if (PersonStatusText != null)
         {
-            From = Color.FromRgb(34, 197, 94),
-            To = Color.FromRgb(148, 163, 184),
-            Duration = TimeSpan.FromSeconds(5),
-            FillBehavior = FillBehavior.Stop
-        };
-        PersonStatusText.Foreground = new SolidColorBrush(Color.FromRgb(34, 197, 94));
-        storyboard.Children.Add(colorAnim);
-        Storyboard.SetTarget(colorAnim, PersonStatusText);
-        Storyboard.SetTargetProperty(colorAnim, new PropertyPath("(TextBlock.Foreground).(SolidColorBrush.Color)"));
-        storyboard.Begin();
+            var storyboard = new Storyboard();
+            var colorAnim = new ColorAnimation
+            {
+                From = Color.FromRgb(34, 197, 94),
+                To = Color.FromRgb(148, 163, 184),
+                Duration = TimeSpan.FromSeconds(5),
+                FillBehavior = FillBehavior.Stop
+            };
+            PersonStatusText.Foreground = new SolidColorBrush(Color.FromRgb(34, 197, 94));
+            storyboard.Children.Add(colorAnim);
+            Storyboard.SetTarget(colorAnim, PersonStatusText);
+            Storyboard.SetTargetProperty(colorAnim, new PropertyPath("(TextBlock.Foreground).(SolidColorBrush.Color)"));
+            storyboard.Begin();
+        }
     }
 
     private void AddRule_Click(object sender, RoutedEventArgs e)
@@ -1085,7 +1132,7 @@ public partial class MainWindow : Window
                 var json = ConfigManager.ImportFromFile(dialog.FileName);
                 var config = ConfigManager.ImportAll(json);
 
-                RoomCanvas.Children.Clear();
+                RoomCanvas?.Children.Clear();
                 _bulbs.Clear();
                 _sensors.Clear();
 

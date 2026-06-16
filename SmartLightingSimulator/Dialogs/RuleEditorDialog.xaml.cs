@@ -22,9 +22,9 @@ public partial class RuleEditorDialog : Window
 
         if (rule != null)
         {
-            RuleNameTextBox.Text = rule.Name;
-            ConditionTextBox.Text = rule.ConditionExpression;
-            IsEnabledCheckBox.IsChecked = rule.IsEnabled;
+            if (RuleNameTextBox != null) RuleNameTextBox.Text = rule.Name;
+            if (ConditionTextBox != null) ConditionTextBox.Text = rule.ConditionExpression;
+            if (IsEnabledCheckBox != null) IsEnabledCheckBox.IsChecked = rule.IsEnabled;
 
             foreach (var action in rule.Actions)
             {
@@ -38,16 +38,17 @@ public partial class RuleEditorDialog : Window
                     ParameterDisplay = action.Parameter?.ToString() ?? ""
                 });
             }
-            ActionsListBox.ItemsSource = _actions;
+            if (ActionsListBox != null) ActionsListBox.ItemsSource = _actions;
         }
         else
         {
-            ActionsListBox.ItemsSource = _actions;
+            if (ActionsListBox != null) ActionsListBox.ItemsSource = _actions;
         }
     }
 
     private void TestExpression_Click(object sender, RoutedEventArgs e)
     {
+        if (ConditionTextBox == null || TestResultTextBlock == null) return;
         var expression = ConditionTextBox.Text.Trim();
         if (string.IsNullOrWhiteSpace(expression))
         {
@@ -84,14 +85,17 @@ public partial class RuleEditorDialog : Window
         if (dialog.ShowDialog() == true && dialog.Action != null)
         {
             _actions.Add(dialog.Action);
-            ActionsListBox.ItemsSource = null;
-            ActionsListBox.ItemsSource = _actions;
+            if (ActionsListBox != null)
+            {
+                ActionsListBox.ItemsSource = null;
+                ActionsListBox.ItemsSource = _actions;
+            }
         }
     }
 
     private void RemoveAction_Click(object sender, RoutedEventArgs e)
     {
-        if (ActionsListBox.SelectedItem is ActionItem selected)
+        if (ActionsListBox != null && ActionsListBox.SelectedItem is ActionItem selected)
         {
             _actions.Remove(selected);
             ActionsListBox.ItemsSource = null;
@@ -107,6 +111,7 @@ public partial class RuleEditorDialog : Window
 
     private void Save_Click(object sender, RoutedEventArgs e)
     {
+        if (RuleNameTextBox == null || ConditionTextBox == null) return;
         var name = RuleNameTextBox.Text.Trim();
         var condition = ConditionTextBox.Text.Trim();
 
@@ -133,7 +138,7 @@ public partial class RuleEditorDialog : Window
             Id = Rule?.Id ?? Guid.NewGuid().ToString(),
             Name = name,
             ConditionExpression = condition,
-            IsEnabled = IsEnabledCheckBox.IsChecked ?? true,
+            IsEnabled = IsEnabledCheckBox?.IsChecked ?? true,
             Actions = _actions.Select(a => new RuleAction
             {
                 ActionType = a.ActionType,

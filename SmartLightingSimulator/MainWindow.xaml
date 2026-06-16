@@ -1,4 +1,4 @@
-﻿<Window x:Class="SmartLightingSimulator.MainWindow"
+<Window x:Class="SmartLightingSimulator.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -193,9 +193,9 @@
                             ValueChanged="LightIntensitySlider_ValueChanged" Margin="0,0,0,8"/>
 
                     <TextBlock Text="时间速度" FontWeight="SemiBold" Foreground="#475569" Margin="0,0,0,4"/>
+                    <TextBlock x:Name="TimeSpeedText" Text="1x" Margin="0,0,0,4" Foreground="#64748B"/>
                     <Slider x:Name="TimeSpeedSlider" Minimum="0" Maximum="100" Value="1"
-                            ValueChanged="TimeSpeedSlider_ValueChanged" Margin="0,0,0,8"/>
-                    <TextBlock x:Name="TimeSpeedText" Text="1x" Margin="0,0,0,12" Foreground="#64748B"/>
+                            ValueChanged="TimeSpeedSlider_ValueChanged" Margin="0,0,0,12"/>
 
                     <Button Content="⏰ 设置时间" Style="{StaticResource SecondaryToolButton}" Click="SetTime_Click" Margin="0,0,0,8"/>
                     <Button Content="🚶 模拟人员移动" Style="{StaticResource ToolButton}" Click="TriggerMovement_Click" Margin="0,0,0,16"/>

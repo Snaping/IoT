@@ -25,32 +25,35 @@ public partial class ActionEditorDialog : Window
         if (ActionTypeComboBox.SelectedItem is ComboBoxItem selectedItem)
         {
             var tag = selectedItem.Tag?.ToString() ?? "";
-            if (tag == "SetBrightness")
+            if (ParameterGrid != null && ParameterLabel != null && ParameterSlider != null)
             {
-                ParameterGrid.Visibility = Visibility.Visible;
-                ParameterLabel.Text = "亮度 (0-100%)";
-                ParameterSlider.Minimum = 0;
-                ParameterSlider.Maximum = 100;
-                ParameterSlider.Value = 50;
-            }
-            else if (tag == "SetColorTemperature")
-            {
-                ParameterGrid.Visibility = Visibility.Visible;
-                ParameterLabel.Text = "色温 (2700-6500K)";
-                ParameterSlider.Minimum = 2700;
-                ParameterSlider.Maximum = 6500;
-                ParameterSlider.Value = 4000;
-            }
-            else
-            {
-                ParameterGrid.Visibility = Visibility.Collapsed;
+                if (tag == "SetBrightness")
+                {
+                    ParameterGrid.Visibility = Visibility.Visible;
+                    ParameterLabel.Text = "亮度 (0-100%)";
+                    ParameterSlider.Minimum = 0;
+                    ParameterSlider.Maximum = 100;
+                    ParameterSlider.Value = 50;
+                }
+                else if (tag == "SetColorTemperature")
+                {
+                    ParameterGrid.Visibility = Visibility.Visible;
+                    ParameterLabel.Text = "色温 (2700-6500K)";
+                    ParameterSlider.Minimum = 2700;
+                    ParameterSlider.Maximum = 6500;
+                    ParameterSlider.Value = 4000;
+                }
+                else
+                {
+                    ParameterGrid.Visibility = Visibility.Collapsed;
+                }
             }
         }
     }
 
     private void ParameterSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        if (ParameterValueText != null)
+        if (ParameterValueText != null && ActionTypeComboBox != null)
         {
             var tag = (ActionTypeComboBox.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "";
             var unit = tag == "SetColorTemperature" ? "K" : "%";

@@ -27,3 +27,4 @@ D:\WorkSpace\Agent\MultiSoloSpace\615\IoT\SmartLightingSimulator\obj\Debug\net9.
 D:\WorkSpace\Agent\MultiSoloSpace\615\IoT\SmartLightingSimulator\obj\Debug\net9.0-windows\ref\SmartLightingSimulator.dll
 D:\WorkSpace\Agent\MultiSoloSpace\615\IoT\SmartLightingSimulator\obj\Debug\net9.0-windows\Dialogs\ActionEditorDialog.baml
 D:\WorkSpace\Agent\MultiSoloSpace\615\IoT\SmartLightingSimulator\obj\Debug\net9.0-windows\Dialogs\ActionEditorDialog.g.cs
+D:\WorkSpace\Agent\MultiSoloSpace\615\IoT\SmartLightingSimulator\obj\Debug\net9.0-windows\SmartLightingSimulator.sourcelink.json
